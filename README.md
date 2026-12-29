@@ -29,6 +29,16 @@ from dnsaudit import Client
 client = Client(api_key="your-api-key")
 ```
 
+## API Base URL
+
+The SDK uses `https://dnsaudit.io/api`. To point it somewhere else, set `DNSAUDIT_BASE_URL` or pass `base_url`. The argument wins over the variable:
+
+```python
+client = Client(base_url="https://dnsaudit.io/api")
+```
+
+Only `https` URLs are accepted, except for a local host, because the API key goes in every request.
+
 ## Examples
 
 We provide ready-to-run sample scripts inside the `examples/` directory. If you are new to the SDK, we highly recommend checking out `examples/basic_scan.py` to see how a complete script is structured!

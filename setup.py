@@ -5,7 +5,7 @@ with open("README.md", "r", encoding="utf-8") as fh:
 
 setup(
     name="dnsaudit",
-    version="1.0.0",
+    version="1.1.0",
     author="Esteban Borges",
     author_email="esteban@dnsaudit.io",
     description="Official Python SDK for the DNSAudit API",

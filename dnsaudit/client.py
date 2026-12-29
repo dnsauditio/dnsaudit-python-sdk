@@ -3,6 +3,7 @@ import time
 import httpx
 from urllib.parse import quote
 
+from ._config import resolve_base_url
 from .exceptions import AuthenticationError, RateLimitError, APIError
 
 class Client:
@@ -10,16 +11,18 @@ class Client:
     
     BASE_URL = "https://dnsaudit.io/api"
 
-    def __init__(self, api_key: str = None, timeout: int = 120):
+    def __init__(self, api_key: str = None, timeout: int = 120, base_url: str = None):
         self.api_key = api_key or os.getenv("DNSAUDIT_API_KEY")
         if not self.api_key:
             raise AuthenticationError("API key is required. Pass it to the Client or set DNSAUDIT_API_KEY.")
-        
+
+        self.base_url = resolve_base_url(base_url, self.BASE_URL)
+
         self.client = httpx.Client(
             timeout=timeout,
             headers={
                 "X-API-Key": self.api_key,
-                "User-Agent": "dnsaudit-python-sdk/1.0"
+                "User-Agent": "dnsaudit-python-sdk/1.1"
             }
         )
 
@@ -52,7 +55,7 @@ class Client:
 
     def clear_cache(self, domain: str) -> None:
         """Silently clear the cache for a domain."""
-        url = f"{self.BASE_URL}/v1/cache/clear/{quote(domain)}"
+        url = f"{self.base_url}/v1/cache/clear/{quote(domain)}"
         try:
             self._handle_response(self.client.post(url), self.client.post, url)
         except Exception:
@@ -63,25 +66,25 @@ class Client:
         if no_cache:
             self.clear_cache(domain)
             
-        url = f"{self.BASE_URL}/v1/scan?domain={quote(domain)}"
+        url = f"{self.base_url}/v1/scan?domain={quote(domain)}"
         resp = self._handle_response(self.client.get(url), self.client.get, url)
         return resp.json()
 
     def get_history(self, limit: int = 10) -> dict:
         """Fetch recent scan history."""
-        url = f"{self.BASE_URL}/v1/scan-history?limit={limit}"
+        url = f"{self.base_url}/v1/scan-history?limit={limit}"
         resp = self._handle_response(self.client.get(url), self.client.get, url)
         return resp.json()
 
     def export_json(self, domain: str) -> dict:
         """Export full scan results as JSON."""
-        url = f"{self.BASE_URL}/export/json/{quote(domain)}"
+        url = f"{self.base_url}/export/json/{quote(domain)}"
         resp = self._handle_response(self.client.get(url), self.client.get, url)
         return resp.json()
 
     def export_pdf(self, domain: str) -> bytes:
         """Export full scan results as a PDF."""
-        url = f"{self.BASE_URL}/export/pdf/{quote(domain)}?format=detailed"
+        url = f"{self.base_url}/export/pdf/{quote(domain)}?format=detailed"
         resp = self._handle_response(self.client.get(url), self.client.get, url)
         return resp.content
 
